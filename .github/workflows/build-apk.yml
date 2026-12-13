@@ -46,8 +46,7 @@ jobs:
       - name: Configure Gradle for CI
         working-directory: apps/mobile/android
         run: |
-          echo "org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m" >> gradle.properties
-          echo "android.enableMinifyInReleaseBuilds=false" >> gradle.properties
+          printf "\norg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m\nandroid.enableMinifyInReleaseBuilds=false\n" >> gradle.properties
           sed -i 's/minifyEnabled true/minifyEnabled false/g' app/build.gradle
 
       - name: Build Release APK
