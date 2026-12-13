@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Device from 'expo-device';
 import type { CmsBundle, HunterProfile, WorkoutLogItem } from '../types';
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://arise-app.vercel.app';
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://arise-app-barsou.vercel.app';
 const HUNTER_KEY = 'arise_hunter_v1';
 const CMS_KEY = 'arise_cms_v1';
 const QUEUE_KEY = 'arise_log_queue_v1';
