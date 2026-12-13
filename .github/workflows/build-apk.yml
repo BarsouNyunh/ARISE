@@ -12,6 +12,7 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -42,11 +43,18 @@ jobs:
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://arise-app-barsou.vercel.app' }}
         run: npx expo prebuild --platform android --no-install
 
+      - name: Configure Gradle for CI
+        working-directory: apps/mobile/android
+        run: |
+          echo "org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m" >> gradle.properties
+          echo "android.enableMinifyInReleaseBuilds=false" >> gradle.properties
+          sed -i 's/minifyEnabled true/minifyEnabled false/g' app/build.gradle
+
       - name: Build Release APK
         working-directory: apps/mobile/android
         env:
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://arise-app-barsou.vercel.app' }}
-        run: ./gradlew assembleRelease
+        run: ./gradlew assembleRelease --no-daemon
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
