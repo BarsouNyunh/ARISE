@@ -24,6 +24,7 @@ export function createInitialHunter(): HunterProfile {
     stasisUntil: null,
     injuredZones: [],
     stats: { str: 10, agi: 10, vit: 10, end: 10, freePoints: 0 },
+    buildType: 'warrior',
     equipment: 'bodyweight',
     goal: 'strength',
     daysPerWeek: 3,

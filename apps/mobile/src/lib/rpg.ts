@@ -1,4 +1,11 @@
-import type { ExerciseItem, HunterProfile, RankItem, RewardItem } from '../types';
+import type { BuildType, ExerciseItem, HunterProfile, RankItem, RewardItem } from '../types';
+
+const BUILD_PRIORITY: Record<BuildType, Array<ExerciseItem['stat']>> = {
+  tank: ['STR', 'VIT', 'END', 'AGI'],
+  warrior: ['STR', 'AGI', 'VIT', 'END'],
+  assassin: ['AGI', 'END', 'STR', 'VIT'],
+  endurance: ['END', 'VIT', 'AGI', 'STR'],
+};
 
 export function xpForNextLevel(level: number): number {
   return 100 + 35 * Math.max(0, level - 1);
@@ -31,12 +38,22 @@ export function filterSafeExercises(exercises: ExerciseItem[], hunter: HunterPro
       ? ['bodyweight', 'dumbbells']
       : ['bodyweight'];
 
-  return exercises.filter((ex) => {
-    if (!ex.active) return false;
-    if (!allowedEquip.includes(ex.equipment)) return false;
-    if (hunter.injuredZones.includes(ex.bodyZone)) return false;
-    return true;
-  });
+  const order = BUILD_PRIORITY[hunter.buildType || 'warrior'];
+
+  return exercises
+    .filter((ex) => {
+      if (!ex.active) return false;
+      if (!allowedEquip.includes(ex.equipment)) return false;
+      if (hunter.injuredZones.includes(ex.bodyZone)) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      // Prefer equipment matching current location first (e.g. gym exercises when in gym)
+      const equipScore = (e: ExerciseItem) => (e.equipment === hunter.equipment ? 0 : 1);
+      const eqDiff = equipScore(a) - equipScore(b);
+      if (eqDiff !== 0) return eqDiff;
+      return order.indexOf(a.stat) - order.indexOf(b.stat);
+    });
 }
 
 export function generateDailyTasks(exercises: ExerciseItem[], hunter: HunterProfile) {

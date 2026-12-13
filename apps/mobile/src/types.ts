@@ -1,6 +1,7 @@
 export type Lang = 'fr' | 'ko' | 'mn';
 export type Equipment = 'bodyweight' | 'dumbbells' | 'gym';
 export type Goal = 'strength' | 'fat_loss' | 'endurance';
+export type BuildType = 'warrior' | 'assassin' | 'tank' | 'endurance';
 export type BodyZone = 'upper' | 'lower' | 'core' | 'cardio' | 'mobility';
 export type StatKey = 'str' | 'agi' | 'vit' | 'end';
 
@@ -24,6 +25,7 @@ export interface HunterProfile {
     end: number;
     freePoints: number;
   };
+  buildType: BuildType;
   equipment: Equipment;
   goal: Goal;
   daysPerWeek: number;

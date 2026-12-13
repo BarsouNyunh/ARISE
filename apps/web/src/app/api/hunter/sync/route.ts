@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     await sql`
       INSERT INTO hunters (
         id, lang, name, level, xp, rank_code, streak, stasis_until,
-        injured_zones, stats, equipment, goal, days_per_week, elixirs,
+        injured_zones, stats, equipment, build_type, goal, days_per_week, elixirs,
         mana_boost, titles, active_title, ref_source, country, city,
         device_model, app_version, last_active_at
       )
@@ -37,6 +37,7 @@ export async function POST(req: NextRequest) {
         ${JSON.stringify(hunter.injuredZones || [])}::jsonb,
         ${JSON.stringify(hunter.stats || { str: 10, agi: 10, vit: 10, end: 10, freePoints: 0 })}::jsonb,
         ${String(hunter.equipment || 'bodyweight')},
+        ${String(hunter.buildType || 'warrior')},
         ${String(hunter.goal || 'strength')},
         ${Number(hunter.daysPerWeek) || 3},
         ${Math.min(2, Math.max(0, Number(hunter.elixirs) || 0))},
@@ -61,6 +62,7 @@ export async function POST(req: NextRequest) {
         injured_zones = EXCLUDED.injured_zones,
         stats = EXCLUDED.stats,
         equipment = EXCLUDED.equipment,
+        build_type = EXCLUDED.build_type,
         goal = EXCLUDED.goal,
         days_per_week = EXCLUDED.days_per_week,
         elixirs = EXCLUDED.elixirs,

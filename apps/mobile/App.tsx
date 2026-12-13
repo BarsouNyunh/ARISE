@@ -13,8 +13,9 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import { Flame, Snowflake, Zap, Dumbbell, User, ShieldAlert, Gift } from 'lucide-react-native';
-import type { BodyZone, CmsBundle, Equipment, Goal, HunterProfile, Lang, RewardItem, StatKey } from './src/types';
+import type { BodyZone, BuildType, CmsBundle, Equipment, Goal, HunterProfile, Lang, RewardItem, StatKey } from './src/types';
 import { T } from './src/i18n/translations';
+import { BuildSilhouette } from './src/components/BuildSilhouette';
 import { FALLBACK_CMS } from './src/lib/fallbackCms';
 import {
   API_URL,
@@ -163,6 +164,34 @@ export default function App() {
             placeholder="Sung"
             placeholderTextColor="#64748B"
           />
+
+          <Text style={styles.label}>{t.buildLabel}</Text>
+          <View style={styles.buildGrid}>
+            {(
+              [
+                ['warrior', t.buildWarrior, t.buildWarriorDesc],
+                ['assassin', t.buildAssassin, t.buildAssassinDesc],
+                ['tank', t.buildTank, t.buildTankDesc],
+                ['endurance', t.buildEndurance, t.buildEnduranceDesc],
+              ] as Array<[BuildType, string, string]>
+            ).map(([b, title, desc]) => {
+              const active = hunter.buildType === b;
+              return (
+                <TouchableOpacity
+                  key={b}
+                  style={[styles.buildCard, active && styles.chipActive]}
+                  onPress={() => {
+                    Haptics.selectionAsync();
+                    setHunter({ ...hunter, buildType: b });
+                  }}
+                >
+                  <BuildSilhouette build={b} active={active} size={62} />
+                  <Text style={styles.buildTitle}>{title}</Text>
+                  <Text style={styles.buildDesc}>{desc}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
 
           <Text style={styles.label}>{t.goalLabel}</Text>
           <View style={styles.row}>
@@ -407,6 +436,27 @@ export default function App() {
               {hunter.manaBoost && <Text style={styles.manaTag}>{t.manaActive}</Text>}
             </View>
 
+            <View style={styles.row}>
+              {(
+                [
+                  ['bodyweight', t.equipBody],
+                  ['dumbbells', t.equipDb],
+                  ['gym', t.equipGym],
+                ] as Array<[Equipment, string]>
+              ).map(([eq, label]) => (
+                <TouchableOpacity
+                  key={eq}
+                  style={[styles.chip, { paddingVertical: 6, paddingHorizontal: 10 }, hunter.equipment === eq && styles.chipActive]}
+                  onPress={() => {
+                    Haptics.selectionAsync();
+                    persistHunter({ ...hunter, equipment: eq });
+                  }}
+                >
+                  <Text style={[styles.chipText, { fontSize: 12 }]}>{label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
             {restSeconds > 0 && (
               <View style={styles.restBox}>
                 <Text style={styles.restText}>
@@ -508,6 +558,36 @@ export default function App() {
               <Text style={[styles.muted, { marginTop: 10 }]}>
                 <Gift size={12} color="#38BDF8" /> {t.elixirsLabel}: {hunter.elixirs}/2
               </Text>
+            </View>
+
+            <View style={styles.panel}>
+              <Text style={styles.label}>{t.buildLabel}</Text>
+              <View style={styles.buildGrid}>
+                {(
+                  [
+                    ['warrior', t.buildWarrior, t.buildWarriorDesc],
+                    ['assassin', t.buildAssassin, t.buildAssassinDesc],
+                    ['tank', t.buildTank, t.buildTankDesc],
+                    ['endurance', t.buildEndurance, t.buildEnduranceDesc],
+                  ] as Array<[BuildType, string, string]>
+                ).map(([b, title, desc]) => {
+                  const active = (hunter.buildType || 'warrior') === b;
+                  return (
+                    <TouchableOpacity
+                      key={b}
+                      style={[styles.buildCard, active && styles.chipActive]}
+                      onPress={() => {
+                        Haptics.selectionAsync();
+                        persistHunter({ ...hunter, buildType: b });
+                      }}
+                    >
+                      <BuildSilhouette build={b} active={active} size={54} />
+                      <Text style={styles.buildTitle}>{title}</Text>
+                      <Text style={styles.buildDesc}>{desc}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             </View>
 
             <View style={styles.panel}>
@@ -839,6 +919,19 @@ const styles = StyleSheet.create({
   },
   chipActive: { borderColor: '#38BDF8', backgroundColor: 'rgba(56,189,248,0.16)' },
   chipText: { color: '#F1F5F9', fontWeight: '600', fontSize: 13 },
+  buildGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' },
+  buildCard: {
+    width: '48%',
+    backgroundColor: '#0D1322',
+    borderWidth: 1,
+    borderColor: '#1E293B',
+    borderRadius: 6,
+    padding: 10,
+    alignItems: 'center',
+    gap: 4,
+  },
+  buildTitle: { color: '#F8FAFC', fontWeight: '800', fontSize: 13 },
+  buildDesc: { color: '#94A3B8', fontSize: 11, textAlign: 'center' },
   input: {
     backgroundColor: '#06080F',
     borderWidth: 1,

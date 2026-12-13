@@ -29,6 +29,7 @@ export async function ensureSchema() {
       injured_zones JSONB NOT NULL DEFAULT '[]'::jsonb,
       stats JSONB NOT NULL DEFAULT '{"str":10,"agi":10,"vit":10,"end":10,"freePoints":0}'::jsonb,
       equipment TEXT NOT NULL DEFAULT 'bodyweight',
+      build_type TEXT NOT NULL DEFAULT 'warrior',
       goal TEXT NOT NULL DEFAULT 'strength',
       days_per_week INT NOT NULL DEFAULT 3,
       elixirs INT NOT NULL DEFAULT 0,
