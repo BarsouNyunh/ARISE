@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  SafeAreaView,
   ScrollView,
   View,
   Text,
@@ -10,6 +9,7 @@ import {
   StyleSheet,
   Alert,
 } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import { Flame, Snowflake, Zap, Dumbbell, User, ShieldAlert, Gift } from 'lucide-react-native';
@@ -41,6 +41,14 @@ import { RewardModal } from './src/components/RewardModal';
 type TabKey = 'quests' | 'workout' | 'profile';
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <AppContent />
+    </SafeAreaProvider>
+  );
+}
+
+function AppContent() {
   const [hunter, setHunter] = useState<HunterProfile | null>(null);
   const [cms, setCms] = useState<CmsBundle>(FALLBACK_CMS);
   const [tab, setTab] = useState<TabKey>('quests');
@@ -120,7 +128,7 @@ export default function App() {
 
   if (!hunter) {
     return (
-      <SafeAreaView style={styles.root}>
+      <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
         <StatusBar style="light" />
       </SafeAreaView>
     );
@@ -134,7 +142,7 @@ export default function App() {
   // ONBOARDING (Language + 4-tap Awakening)
   if (!hunter.onboarded) {
     return (
-      <SafeAreaView style={styles.root}>
+      <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
         <StatusBar style="light" />
         <ScrollView contentContainerStyle={styles.onboardContainer}>
           <Text style={styles.sysTag}>{t.systemTag}</Text>
@@ -325,7 +333,7 @@ export default function App() {
   const xpPct = Math.min(100, Math.round((hunter.xp / xpNeeded) * 100));
 
   return (
-    <SafeAreaView style={styles.root}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
       <StatusBar style="light" />
 
       {/* Compact Hunter Header */}
