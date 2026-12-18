@@ -8,8 +8,10 @@ import {
   Modal,
   StyleSheet,
   Alert,
+  Platform,
+  StatusBar as RNStatusBar,
 } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import { Flame, Snowflake, Zap, Dumbbell, User, ShieldAlert, Gift } from 'lucide-react-native';
@@ -42,13 +44,20 @@ type TabKey = 'quests' | 'workout' | 'profile';
 
 export default function App() {
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <AppContent />
     </SafeAreaProvider>
   );
 }
 
 function AppContent() {
+  const insets = useSafeAreaInsets();
+  const safeStyle = {
+    paddingTop: Platform.OS === 'android' ? Math.max(insets.top, RNStatusBar.currentHeight || 36) : insets.top,
+    paddingBottom: Platform.OS === 'android' ? (insets.bottom > 0 ? insets.bottom : 48) : insets.bottom,
+    paddingLeft: insets.left,
+    paddingRight: insets.right,
+  };
   const [hunter, setHunter] = useState<HunterProfile | null>(null);
   const [cms, setCms] = useState<CmsBundle>(FALLBACK_CMS);
   const [tab, setTab] = useState<TabKey>('quests');
@@ -128,9 +137,9 @@ function AppContent() {
 
   if (!hunter) {
     return (
-      <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
+      <View style={[styles.root, safeStyle]}>
         <StatusBar style="light" />
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -142,7 +151,7 @@ function AppContent() {
   // ONBOARDING (Language + 4-tap Awakening)
   if (!hunter.onboarded) {
     return (
-      <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
+      <View style={[styles.root, safeStyle]}>
         <StatusBar style="light" />
         <ScrollView contentContainerStyle={styles.onboardContainer}>
           <Text style={styles.sysTag}>{t.systemTag}</Text>
@@ -255,7 +264,7 @@ function AppContent() {
             <Text style={styles.primaryBtnText}>{t.awakenBtn}</Text>
           </TouchableOpacity>
         </ScrollView>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -333,7 +342,7 @@ function AppContent() {
   const xpPct = Math.min(100, Math.round((hunter.xp / xpNeeded) * 100));
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
+    <View style={[styles.root, safeStyle]}>
       <StatusBar style="light" />
 
       {/* Compact Hunter Header */}
@@ -815,13 +824,13 @@ function AppContent() {
         }}
         onClose={() => setRewardVisible(false)}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#06080F' },
-  onboardContainer: { padding: 20, paddingTop: 36, gap: 12 },
+  onboardContainer: { padding: 20, paddingTop: 12, paddingBottom: 32, gap: 12 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
